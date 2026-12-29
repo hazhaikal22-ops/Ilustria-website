@@ -1,0 +1,6 @@
+{
+  "name": "ILUSTRIA",
+  "description": "Platform pembelajaran digital interaktif Pendidikan Seni Visual Tingkatan 4 (Seni Halus – Ilustrasi) dengan panduan Kit AR Ilustrasi, aktiviti, kuiz, dan mod suntingan pentadbir.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
