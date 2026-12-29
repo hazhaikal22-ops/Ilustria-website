@@ -279,7 +279,7 @@ export async function fetchSiteConfigFromCloud(): Promise<SiteConfig> {
     console.warn('Could not load theme config, using defaults:', error);
   }
 
-  // 2) Fetch all 9 per-page documents in one bounded query matching firestore.rules
+  // 2) Fetch all 8 per-page documents in one bounded query matching firestore.rules
   try {
     const pagesQuery = query(
       collection(db, SITE_PAGES_COL),
@@ -300,10 +300,134 @@ export async function fetchSiteConfigFromCloud(): Promise<SiteConfig> {
       }
     });
   } catch (error) {
-    console.warn('Could not load page documents, using defaults:', error);
+    console.warn('Could not load page documents in batch, retrying per page:', error);
+    const results = await Promise.allSettled(
+      ALL_PAGE_IDS.map((pid) => getDoc(doc(db, SITE_PAGES_COL, pid)))
+    );
+    results.forEach((res) => {
+      if (res.status === 'fulfilled' && res.value.exists()) {
+        const data = res.value.data();
+        const pageId = data.pageId as PageId;
+        if (ALL_PAGE_IDS.includes(pageId)) {
+          merged = mergePageIntoConfig(
+            merged,
+            pageId,
+            data.pageStyle as Partial<PageStyle> | undefined,
+            data.content as Record<string, unknown> | undefined
+          );
+        }
+      }
+    });
   }
 
   return merged;
+}
+
+/**
+ * Live subscription to global theme and per-page documents so every visitor
+ * automatically sees saved images and text updates, with per-page getDoc
+ * fallback if the bounded batch listener fails.
+ */
+export function subscribeSiteConfig(onConfig: (config: SiteConfig) => void): () => void {
+  let themeData: Record<string, unknown> | null = null;
+  const pagesMap = new Map<PageId, { pageStyle?: Partial<PageStyle>; content?: Record<string, unknown> }>();
+
+  const emit = () => {
+    let merged: SiteConfig = {
+      ...DEFAULT_CONFIG,
+      pageStyles: { ...DEFAULT_PAGE_STYLES },
+    };
+
+    if (themeData) {
+      merged = {
+        ...merged,
+        brandName:
+          typeof themeData.brandName === 'string' && themeData.brandName.trim()
+            ? themeData.brandName
+            : merged.brandName,
+        subjectLine: typeof themeData.subjectLine === 'string' ? themeData.subjectLine : merged.subjectLine,
+        colors: { ...merged.colors, ...((themeData.colors as Partial<ThemeColors>) || {}) },
+        images: { ...merged.images, ...((themeData.images as Partial<SiteImages>) || {}) },
+        navLabels: { ...merged.navLabels, ...((themeData.navLabels as Partial<NavLabels>) || {}) },
+      };
+    }
+
+    ALL_PAGE_IDS.forEach((pageId) => {
+      const entry = pagesMap.get(pageId);
+      if (entry) {
+        merged = mergePageIntoConfig(merged, pageId, entry.pageStyle, entry.content);
+      }
+    });
+
+    onConfig(merged);
+  };
+
+  let cancelled = false;
+
+  const unsubTheme = onSnapshot(
+    doc(db, SITE_CONFIG_COL, THEME_DOC_ID),
+    (snap) => {
+      if (cancelled) return;
+      themeData = snap.exists() ? (snap.data() as Record<string, unknown>) : null;
+      emit();
+    },
+    (error) => {
+      console.warn('Theme listener error, falling back to default theme:', error);
+    }
+  );
+
+  const pagesQuery = query(
+    collection(db, SITE_PAGES_COL),
+    where('pageId', 'in', ALL_PAGE_IDS),
+    limit(15)
+  );
+
+  const unsubPages = onSnapshot(
+    pagesQuery,
+    (snapshot) => {
+      if (cancelled) return;
+      pagesMap.clear();
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        const pageId = data.pageId as PageId;
+        if (ALL_PAGE_IDS.includes(pageId)) {
+          pagesMap.set(pageId, {
+            pageStyle: data.pageStyle as Partial<PageStyle> | undefined,
+            content: data.content as Record<string, unknown> | undefined,
+          });
+        }
+      });
+      emit();
+    },
+    async (error) => {
+      console.warn('Pages listener error, falling back to per-page reads:', error);
+      const results = await Promise.allSettled(
+        ALL_PAGE_IDS.map((pid) => getDoc(doc(db, SITE_PAGES_COL, pid)))
+      );
+      if (cancelled) return;
+      let loadedAny = false;
+      results.forEach((res) => {
+        if (res.status === 'fulfilled' && res.value.exists()) {
+          const data = res.value.data();
+          const pageId = data.pageId as PageId;
+          if (ALL_PAGE_IDS.includes(pageId)) {
+            pagesMap.set(pageId, {
+              pageStyle: data.pageStyle as Partial<PageStyle> | undefined,
+              content: data.content as Record<string, unknown> | undefined,
+            });
+            loadedAny = true;
+          }
+        }
+      });
+      if (loadedAny) emit();
+    }
+  );
+
+  return () => {
+    cancelled = true;
+    unsubTheme();
+    unsubPages();
+  };
 }
 
 export async function saveGlobalThemeToCloud(

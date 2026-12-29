@@ -11,9 +11,9 @@ import {
   createTutorialVideoInCloud,
   deletePageOverrideInCloud,
   deleteTutorialVideoInCloud,
-  fetchSiteConfigFromCloud,
   saveGlobalThemeToCloud,
   savePageToCloud,
+  subscribeSiteConfig,
   subscribeTutorialVideos,
   updateTutorialVideoInCloud,
 } from './services/siteDataService';
@@ -54,15 +54,12 @@ export default function App() {
     root.style.setProperty('--il-orange', config.colors.orange);
   }, [config.colors]);
 
-  // One-time load of public site theme and all 9 per-page documents from Firestore
+  // Live subscription to public site theme and all 8 per-page documents from Firestore
   useEffect(() => {
-    let active = true;
-    fetchSiteConfigFromCloud().then((cloudConfig) => {
-      if (active) setConfig(cloudConfig);
+    const unsub = subscribeSiteConfig((cloudConfig) => {
+      setConfig(cloudConfig);
     });
-    return () => {
-      active = false;
-    };
+    return unsub;
   }, []);
 
   // Live subscription to shared tutorial videos so all visitors see updates immediately

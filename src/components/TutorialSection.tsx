@@ -209,7 +209,8 @@ export const TutorialSection: React.FC<TutorialSectionProps> = ({
           src={parsed.embedUrl}
           title={vid.title}
           className="w-full aspect-video border-0 bg-black"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
         />
       );
@@ -419,14 +420,34 @@ export const TutorialSection: React.FC<TutorialSectionProps> = ({
                       {activeVideo.description}
                     </p>
                   )}
-                  <p className="text-[11px] mt-1 font-semibold" style={{ color: 'var(--il-blue)' }}>
-                    {activeVideo.videoType === 'youtube'
-                      ? 'YouTube'
-                      : activeVideo.videoType === 'gdrive'
-                      ? 'Google Drive'
-                      : 'Video Terus'}
-                    {activeVideo.createdAtLabel ? ` · Diterbitkan ${activeVideo.createdAtLabel}` : ''}
-                  </p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <p className="text-[11px] font-semibold" style={{ color: 'var(--il-blue)' }}>
+                      {activeVideo.videoType === 'youtube'
+                        ? 'YouTube'
+                        : activeVideo.videoType === 'gdrive'
+                        ? 'Google Drive'
+                        : 'Video Terus'}
+                      {activeVideo.createdAtLabel ? ` · Diterbitkan ${activeVideo.createdAtLabel}` : ''}
+                    </p>
+                    {/^https:\/\//i.test(activeVideo.url) && (
+                      <a
+                        href={activeVideo.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[11px] font-bold underline inline-flex items-center gap-1"
+                        style={{ color: 'var(--il-red)' }}
+                      >
+                        <span>
+                          {activeVideo.videoType === 'youtube'
+                            ? 'Buka di YouTube'
+                            : activeVideo.videoType === 'gdrive'
+                            ? 'Buka di Google Drive'
+                            : 'Buka Video'}
+                        </span>
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
                 </div>
 
                 {isAdmin && (
