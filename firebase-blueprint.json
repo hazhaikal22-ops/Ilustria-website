@@ -1,0 +1,176 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted administrator account record authorized to edit ILUSTRIA content.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified administrator email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Administrative role identifier."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "SiteConfigDoc": {
+      "title": "SiteConfigDoc",
+      "description": "Global site configuration including brand name, navigation labels, theme palette, and shared mascot/background image references.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display brand name shown in header and footer."
+        },
+        "subjectLine": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short subject description line in footer."
+        },
+        "colors": {
+          "type": "object",
+          "description": "CSS custom property hex color map."
+        },
+        "images": {
+          "type": "object",
+          "description": "Shared mascot and hero background image URLs or compressed data URIs."
+        },
+        "navLabels": {
+          "type": "object",
+          "description": "Localized Bahasa Melayu navigation link labels."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who last updated global config."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["brandName", "subjectLine", "colors", "images", "navLabels", "updatedBy", "updatedAt"]
+    },
+    "SitePageDoc": {
+      "title": "SitePageDoc",
+      "description": "Per-page editable content, styling overrides, and layout/positioning configuration for each ILUSTRIA page.",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "enum": [
+            "home",
+            "menu",
+            "kenali",
+            "pembelajaran",
+            "tutorial",
+            "kuiz",
+            "galeri",
+            "tentang"
+          ],
+          "description": "Identifier matching the page document ID."
+        },
+        "pageStyle": {
+          "type": "object",
+          "description": "Per-page visual styling and layout position settings (colors, text alignment, media side, section order, vertical spacing, mascot offset/scale)."
+        },
+        "content": {
+          "type": "object",
+          "description": "Structured page-specific content (text, images, lists, order)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin who last edited this page."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last page update."
+        }
+      },
+      "required": ["pageId", "pageStyle", "content", "updatedBy", "updatedAt"]
+    },
+    "TutorialVideoDoc": {
+      "title": "TutorialVideoDoc",
+      "description": "Published tutorial video visible to all visitors and students on all devices.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Video display title."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Short explanation accompanying the video."
+        },
+        "url": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 1000,
+          "pattern": "^https://.+",
+          "description": "Public HTTPS video link (YouTube, Google Drive, or direct MP4/WebM)."
+        },
+        "videoType": {
+          "type": "string",
+          "enum": ["youtube", "gdrive", "direct"],
+          "description": "Normalized video host type for safe embed rendering."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display sort order in the tutorial video playlist."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the admin creator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when video was added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when video was last edited."
+        }
+      },
+      "required": ["title", "description", "url", "videoType", "order", "ownerId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Optional trusted administrator allowlist documents (verified email required alongside bootstrapped owner email)."
+    },
+    "/site_config/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfigDoc" },
+      "description": "Global site theme colors, navigation labels, brand name, and shared images."
+    },
+    "/site_pages/{pageId}": {
+      "schema": { "$ref": "#/entities/SitePageDoc" },
+      "description": "Per-page content, styling, and layout/positioning documents for all 8 ILUSTRIA pages."
+    },
+    "/tutorial_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/TutorialVideoDoc" },
+      "description": "Published tutorial video items synced across all visitors and devices."
+    }
+  }
+}

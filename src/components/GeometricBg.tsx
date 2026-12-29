@@ -3,6 +3,7 @@ import React from 'react';
 interface GeometricBgProps {
   variant?: 'hero' | 'section';
   imageUrl?: string;
+  bgColor?: string;
   children: React.ReactNode;
   className?: string;
 }
@@ -10,6 +11,7 @@ interface GeometricBgProps {
 export const GeometricBg: React.FC<GeometricBgProps> = ({
   variant = 'section',
   imageUrl,
+  bgColor,
   children,
   className = '',
 }) => {
@@ -17,7 +19,7 @@ export const GeometricBg: React.FC<GeometricBgProps> = ({
     return (
       <div
         className={`relative overflow-hidden ${className}`}
-        style={{ backgroundColor: 'var(--il-cream)' }}
+        style={{ backgroundColor: bgColor || 'var(--il-cream)' }}
       >
         {/* User's original Low Poly comic-book geometric background */}
         {imageUrl && (
@@ -46,7 +48,7 @@ export const GeometricBg: React.FC<GeometricBgProps> = ({
   return (
     <div
       className={`relative overflow-hidden min-h-[70vh] ${className}`}
-      style={{ backgroundColor: 'var(--il-cream)' }}
+      style={{ backgroundColor: bgColor || 'var(--il-cream)' }}
     >
       {/* Subtle halftone texture along outer perimeter */}
       <div

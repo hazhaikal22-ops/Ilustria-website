@@ -6,6 +6,7 @@ interface NavbarProps {
   brandName: string;
   navLabels: NavLabels;
   activePage: PageId;
+  isAdmin: boolean;
   onNavigate: (page: PageId) => void;
   onOpenAdmin: () => void;
 }
@@ -15,7 +16,6 @@ const NAV_ORDER: { id: PageId; key: keyof NavLabels }[] = [
   { id: 'kenali', key: 'kenali' },
   { id: 'pembelajaran', key: 'pembelajaran' },
   { id: 'tutorial', key: 'tutorial' },
-  { id: 'aktiviti', key: 'aktiviti' },
   { id: 'kuiz', key: 'kuiz' },
   { id: 'galeri', key: 'galeri' },
   { id: 'tentang', key: 'tentang' },
@@ -25,6 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   brandName,
   navLabels,
   activePage,
+  isAdmin,
   onNavigate,
   onOpenAdmin,
 }) => {
@@ -118,21 +119,24 @@ export const Navbar: React.FC<NavbarProps> = ({
           })}
         </nav>
 
-        {/* Right action: Edit Mode + Mobile menu toggle */}
+        {/* Right action: Owner-only Edit button + Mobile menu toggle */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="poly-btn flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
-            style={{
-              backgroundColor: 'var(--il-navy)',
-              color: 'var(--il-white)',
-            }}
-            aria-label="Buka mod suntingan pentadbir"
-          >
-            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>EDIT</span>
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="poly-btn flex items-center gap-1.5 px-3.5 sm:px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-transform duration-150 hover:-translate-y-0.5 active:translate-y-0"
+              style={{
+                backgroundColor: 'var(--il-red)',
+                color: 'var(--il-white)',
+              }}
+              aria-label="Edit halaman ini"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Edit Halaman Ini</span>
+              <span className="sm:hidden">Edit</span>
+            </button>
+          )}
 
           <button
             type="button"

@@ -1,6 +1,13 @@
 import React, { useState } from 'react';
 import { CheckCircle2, XCircle, RotateCcw, ArrowRight, Trophy } from 'lucide-react';
 import { PageId, SiteConfig } from '../types';
+import {
+  getAccentColor,
+  getHeadingColor,
+  getPageBgOverride,
+  getSpacingClass,
+  getTextAlignClass,
+} from '../utils/pageStyleHelpers';
 import { GeometricBg } from './GeometricBg';
 
 interface KuizSectionProps {
@@ -49,23 +56,33 @@ export const KuizSection: React.FC<KuizSectionProps> = ({ config, onNavigate }) 
   const percentage = Math.round((score / Math.max(questions.length, 1)) * 100);
   const isPass = percentage >= 70;
 
+  const pageStyle = config.pageStyles.kuiz;
+  const heading = config.pageHeadings.kuiz;
+
   return (
-    <GeometricBg variant="section" className="py-14 sm:py-20 px-5 sm:px-8">
+    <GeometricBg
+      variant="section"
+      bgColor={getPageBgOverride(pageStyle)}
+      className={getSpacingClass(pageStyle?.spacing)}
+    >
       <div className="max-w-[980px] mx-auto space-y-8">
         {/* Heading */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="animate-slide-up">
+          <div className={`animate-slide-up flex flex-col ${getTextAlignClass(pageStyle?.textAlign)}`}>
             <p
               className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
-              style={{ color: 'var(--il-red)' }}
+              style={{ color: getAccentColor(pageStyle, 'var(--il-red)') }}
             >
-              Bahagian 05 · Penilaian Kendiri
+              {heading.eyebrow}
             </p>
             <h2
               className="mt-2 font-display text-4xl sm:text-6xl uppercase leading-none"
-              style={{ color: 'var(--il-navy)' }}
+              style={{ color: getHeadingColor(pageStyle) }}
             >
-              KUIZ <span style={{ color: 'var(--il-blue)' }}>ILUSTRIA</span>
+              {heading.titlePrefix}{' '}
+              <span style={{ color: pageStyle?.accentColor || 'var(--il-blue)' }}>
+                {heading.titleHighlight}
+              </span>
             </h2>
           </div>
 

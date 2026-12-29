@@ -1,6 +1,39 @@
-import { SiteConfig } from '../types';
+import { PageId, PageStyle, SiteConfig } from '../types';
 
 export const STORAGE_KEY = 'ilustria_site_config_v1';
+
+const BASE_PAGE_STYLE: PageStyle = {
+  bgColor: '',
+  headingColor: '',
+  accentColor: '',
+  textColor: '',
+  textAlign: 'left',
+  mediaPosition: 'right',
+  heroLayout: 'text-left',
+  mascotScale: 1,
+  mascotOffsetY: 0,
+  spacing: 'normal',
+  sectionOrder: [],
+};
+
+export const DEFAULT_PAGE_STYLES: Record<PageId, PageStyle> = {
+  home: { ...BASE_PAGE_STYLE, heroLayout: 'text-left', mediaPosition: 'right' },
+  menu: { ...BASE_PAGE_STYLE },
+  kenali: { ...BASE_PAGE_STYLE, sectionOrder: ['definisi', 'fungsi', 'ciri', 'jenis'] },
+  pembelajaran: { ...BASE_PAGE_STYLE, mediaPosition: 'right' },
+  tutorial: {
+    ...BASE_PAGE_STYLE,
+    mediaPosition: 'left',
+    sectionOrder: ['video', 'nota', 'langkah'],
+  },
+  kuiz: { ...BASE_PAGE_STYLE },
+  galeri: { ...BASE_PAGE_STYLE },
+  tentang: {
+    ...BASE_PAGE_STYLE,
+    mediaPosition: 'left',
+    sectionOrder: ['profil', 'falsafah', 'galeri', 'tujuan'],
+  },
+};
 
 export const DEFAULT_CONFIG: SiteConfig = {
   brandName: 'ILUSTRIA',
@@ -32,11 +65,90 @@ export const DEFAULT_CONFIG: SiteConfig = {
     kenali: 'KENALI ILUSTRASI',
     pembelajaran: 'PEMBELAJARAN',
     tutorial: 'TUTORIAL',
-    aktiviti: 'AKTIVITI',
     kuiz: 'KUIZ',
     galeri: 'GALERI',
     tentang: 'TENTANG SAYA',
   },
+  pageStyles: DEFAULT_PAGE_STYLES,
+  pageHeadings: {
+    menu: {
+      eyebrow: 'Peta Pembelajaran Digital · Tingkatan 4',
+      titlePrefix: 'MENU',
+      titleHighlight: 'ILUSTRIA',
+      description:
+        'Pilih mana-mana panel komik geometri di bawah untuk memulakan penerokaan dunia ilustrasi dan Kit AR mengikut langkah kamu sendiri.',
+    },
+    kenali: {
+      eyebrow: 'Bahagian 01 · Pengenalan Asas',
+      titlePrefix: 'KENALI',
+      titleHighlight: 'ILUSTRASI',
+      description: 'Kenali definisi, fungsi, ciri-ciri serta jenis ilustrasi secara interaktif.',
+    },
+    pembelajaran: {
+      eyebrow: 'Bahagian 02 · Modul Pembelajaran Visual',
+      titlePrefix: 'PEMBELAJARAN',
+      titleHighlight: 'INTERAKTIF',
+      description:
+        'Teroka setiap panel topik di bawah. Klik pada tajuk topik untuk membuka nota ringkas, contoh visual dan isi penting.',
+    },
+    tutorial: {
+      eyebrow: 'Bahagian 03 · Manual Digital Interaktif',
+      titlePrefix: 'TUTORIAL',
+      titleHighlight: 'KIT AR',
+      description:
+        'Tonton video demonstrasi serta ikuti 6 langkah panduan interaktif ini bersama Penjaga Geometri untuk menggunakan Kit AR Ilustrasi dengan betul.',
+    },
+    kuiz: {
+      eyebrow: 'Bahagian 04 · Penilaian Kendiri',
+      titlePrefix: 'KUIZ',
+      titleHighlight: 'ILUSTRIA',
+      description: 'Uji kefahaman keseluruhan kamu dan lihat skor segera.',
+    },
+    tentang: {
+      eyebrow: 'Bahagian 07 · Profil Pembangun',
+      titlePrefix: 'TENTANG',
+      titleHighlight: 'SAYA',
+      description:
+        'Kenali pembangun di sebalik platform ILUSTRIA, perjalanan seni, falsafah serta inspirasi kreatif.',
+    },
+  },
+  menuItems: [
+    {
+      id: 'kenali',
+      num: '01',
+      title: 'Kenali Ilustrasi',
+      desc: 'Definisi, fungsi, ciri-ciri dan jenis ilustrasi melalui kad interaktif.',
+      accent: 'red',
+    },
+    {
+      id: 'pembelajaran',
+      num: '02',
+      title: 'Pembelajaran',
+      desc: 'Nota visual berstruktur, konsep asas, teknik Low Poly dan teknologi AR.',
+      accent: 'navy',
+    },
+    {
+      id: 'tutorial',
+      num: '03',
+      title: 'Tutorial',
+      desc: 'Manual 6 langkah interaktif menggunakan Kit AR Ilustrasi bersama maskot.',
+      accent: 'yellow',
+    },
+    {
+      id: 'kuiz',
+      num: '04',
+      title: 'Kuiz',
+      desc: 'Uji kefahaman kamu dengan pemarkahan automatik dan maklum balas segera.',
+      accent: 'white',
+    },
+    {
+      id: 'galeri',
+      num: '05',
+      title: 'Galeri',
+      desc: 'Koleksi karya ilustrasi berbingkai geometri dengan paparan penuh interaktif.',
+      accent: 'deepNavy',
+    },
+  ],
   hero: {
     titleTop: 'JOM',
     titleHighlight: 'ILUSTRIA!',
@@ -295,16 +407,16 @@ export const DEFAULT_CONFIG: SiteConfig = {
     {
       id: 'step-5',
       stepNumber: 'STEP 05',
-      title: 'Aktiviti Interaktif',
-      summary: 'Gunakan hasil pemerhatian kamu untuk melengkapkan tugasan kreatif dan latihan pemahaman.',
+      title: 'Latihan Lakaran & Kuiz',
+      summary: 'Gunakan hasil pemerhatian kamu untuk melengkapkan lakaran kreatif dan menguji kefahaman.',
       instructions: [
         'Lakarkan semula satu unsur geometri atau ekspresi watak yang kamu pelajari.',
-        'Teruskan ke halaman AKTIVITI untuk menjawab soalan pilihan berganda, betul/salah dan padanan konsep.',
+        'Teruskan ke halaman KUIZ untuk menguji kefahaman kamu dengan pemarkahan automatik.',
         'Bincangkan idea ilustrasi bersama rakan sekelas untuk menambah baik komposisi karya.',
       ],
       tip: 'Tidak perlu lukis dengan sempurna terus—mulakan dengan bentuk asas seperti segi tiga dan bulatan.',
       imageUrl: '/assets/mascot/mascot-bust.png',
-      markerPlaceholderLabel: 'Aktiviti lakaran ilustrasi murid',
+      markerPlaceholderLabel: 'Lakaran ilustrasi murid',
     },
     {
       id: 'step-6',
@@ -322,145 +434,6 @@ export const DEFAULT_CONFIG: SiteConfig = {
     },
   ],
   tutorialVideos: [],
-  activities: {
-    mcq: [
-      {
-        id: 'mcq-1',
-        question: 'Apakah tujuan utama sesuatu karya ilustrasi dihasilkan?',
-        options: [
-          'Untuk mengisi ruang kosong sahaja tanpa sebarang maksud',
-          'Untuk menerangkan, menghuraikan atau menguatkan idea dan maklumat secara visual',
-          'Untuk menggantikan semua tulisan pada setiap halaman buku',
-          'Untuk menyalin gambar foto secara hitam putih semata-mata',
-        ],
-        correctIndex: 1,
-        feedback: 'Betul! Ilustrasi berperanan menyampaikan idea, emosi dan maklumat secara jelas dan menarik.',
-      },
-      {
-        id: 'mcq-2',
-        question: 'Gaya visual manakah yang membentuk imej daripada cantuman satah segi tiga dan poligon bersegi tajam?',
-        options: ['Low Poly & Kubisme', 'Pointilisme Titik Halus', 'Cat Air Basah-atas-Basah', 'Cetakan Blok Kayu'],
-        correctIndex: 0,
-        feedback: 'Tepat sekali! Gaya Kubisme dan Low Poly menggunakan satah sudut tajam untuk menghasilkan dimensi.',
-      },
-      {
-        id: 'mcq-3',
-        question: 'Mengapakah jari tidak digalakkan menutup bucu kad penanda (marker) semasa menggunakan aplikasi AR?',
-        options: [
-          'Supaya warna kad tidak luntur',
-          'Supaya corak penanda dapat dikesan oleh kamera aplikasi AR dengan baik',
-          'Supaya saiz skrin peranti menjadi lebih besar',
-          'Supaya kad boleh berubah menjadi kertas kosong',
-        ],
-        correctIndex: 1,
-        feedback: 'Syabas! Bucu dan corak kontras pada marker membantu aplikasi AR mengesan kedudukan kad.',
-      },
-    ],
-    trueFalse: [
-      {
-        id: 'tf-1',
-        statement: 'Ilustrasi hanya boleh dihasilkan menggunakan komputer dan perisian digital.',
-        answer: false,
-        explanation: 'Salah. Ilustrasi boleh dihasilkan secara tradisional (pensel, dakwat, cat) mahupun secara digital.',
-      },
-      {
-        id: 'tf-2',
-        statement: 'Kontras warna yang baik membantu subjek utama dalam ilustrasi lebih mudah dikenali.',
-        answer: true,
-        explanation: 'Betul! Gabungan warna terang dan gelap (seperti kuning di atas biru gelap) mencipta fokus visual.',
-      },
-      {
-        id: 'tf-3',
-        statement: 'Pencahayaan yang mencukupi dan permukaan rata membantu imbasan kad AR lebih stabil.',
-        answer: true,
-        explanation: 'Betul! Cahaya seimbang tanpa silau membolehkan kamera membaca penanda AR dengan tepat.',
-      },
-      {
-        id: 'tf-4',
-        statement: 'Setiap karya ilustrasi mesti menggunakan perenggan teks yang sangat panjang untuk difahami.',
-        answer: false,
-        explanation: 'Salah. Ilustrasi yang berkesan mampu menyampaikan maksud dengan pantas dan ringkas.',
-      },
-    ],
-    matchPairs: [
-      {
-        id: 'mp-1',
-        term: 'Ilustrasi Naratif',
-        description: 'Menghidupkan watak, emosi dan alur cerita dalam komik atau buku bergambar.',
-      },
-      {
-        id: 'mp-2',
-        term: 'Low Poly',
-        description: 'Cantuman bentuk segi tiga dan poligon bersudut tajam untuk membina rupa berdimensi.',
-      },
-      {
-        id: 'mp-3',
-        term: 'Kad Penanda (Marker AR)',
-        description: 'Imej bercetak khas yang diimbas oleh aplikasi AR untuk memaparkan kandungan digital.',
-      },
-      {
-        id: 'mp-4',
-        term: 'Titik Tumpuan',
-        description: 'Bahagian paling menonjol dalam komposisi yang pertama kali menarik pandangan penonton.',
-      },
-    ],
-    revealCards: [
-      {
-        id: 'rc-1',
-        frontTitle: 'Kenapa guna latar krim?',
-        backContent: 'Warna krim (#FFF1D6) memberi ruang rehat pada mata dan membuatkan warna merah, kuning serta biru lebih menonjol.',
-        accent: 'yellow',
-      },
-      {
-        id: 'rc-2',
-        frontTitle: 'Apa itu corak halftone?',
-        backContent: 'Corak titik-titik kecil berulang yang sering digunakan dalam cetakan komik klasik untuk memberi tekstur dan bayang.',
-        accent: 'red',
-      },
-      {
-        id: 'rc-3',
-        frontTitle: 'Tip memilih palet warna',
-        backContent: 'Gunakan 1 warna gelap sebagai struktur, 1 latar lembut untuk kebolehbacaan, dan 2 warna tumpuan untuk tenaga.',
-        accent: 'blue',
-      },
-      {
-        id: 'rc-4',
-        frontTitle: 'Rahsia siluet watak kuat',
-        backContent: 'Jika watak dihitamkan sepenuhnya namun bentuknya masih mudah dikenali, bermakna reka bentuk siluetnya berjaya!',
-        accent: 'navy',
-      },
-    ],
-    creativePrompts: [
-      {
-        id: 'cp-1',
-        title: 'Maskot Penjaga Alam Geometrik',
-        theme: 'Kelestarian & Kitar Semula',
-        style: 'Low Poly dengan warna hijau, biru dan kuning',
-        brief: 'Lakar satu watak adiwira geometri yang menjaga sungai atau hutan tempatan menggunakan tidak lebih daripada 15 bentuk segi tiga utama.',
-      },
-      {
-        id: 'cp-2',
-        title: 'Poster Mini Hari Seni Sekolah',
-        theme: 'Kreativiti Tanpa Batas',
-        style: 'Gaya Kulit Komik & Tipografi Tebal',
-        brief: 'Hasilkan lakaran poster A4 yang menggabungkan satu tajuk besar bercondong dengan objek alat lukis bersudut dinamik.',
-      },
-      {
-        id: 'cp-3',
-        title: 'Kad Marker AR Impian Kamu',
-        theme: 'Makanan atau Warisan Tempatan',
-        style: 'Ilustrasi Rata Berkontras Tinggi',
-        brief: 'Rekakan sekeping kad ilustrasi berbingkai kemas yang sesuai menjadi marker AR untuk memperkenalkan satu objek warisan Malaysia.',
-      },
-      {
-        id: 'cp-4',
-        title: 'Panel Komik 3 Bingkai',
-        theme: 'Cabaran Pertama Menggunakan Kit AR',
-        style: 'Garisan Tegas + Warna Primer',
-        brief: 'Ceritakan reaksi seorang pelajar apabila berjaya melihat ilustrasi terimbuh muncul buat kali pertama dalam hanya tiga panel ringkas.',
-      },
-    ],
-  },
   quizQuestions: [
     {
       id: 'q-1',
@@ -535,7 +508,10 @@ export const DEFAULT_CONFIG: SiteConfig = {
       explanation: 'Tekstur halftone memberi kedalaman visual serta menonjolkan nuansa komik-geometrik yang segar.',
     },
   ],
+  galleryEyebrow: 'Bahagian 06 · Pameran Visual',
   galleryTitle: 'GALERI KARYA ILUSTRASI',
+  galleryDescription:
+    'Klik mana-mana bingkai geometri untuk membesarkan karya dan membaca keterangan ringkas.',
   galleryItems: [
     {
       id: 'gal-1',

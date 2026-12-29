@@ -4,7 +4,6 @@ export type PageId =
   | 'kenali'
   | 'pembelajaran'
   | 'tutorial'
-  | 'aktiviti'
   | 'kuiz'
   | 'galeri'
   | 'tentang';
@@ -38,7 +37,6 @@ export interface NavLabels {
   kenali: string;
   pembelajaran: string;
   tutorial: string;
-  aktiviti: string;
   kuiz: string;
   galeri: string;
   tentang: string;
@@ -161,15 +159,59 @@ export interface AboutPhoto {
   objectPosition?: 'top' | 'center' | 'bottom';
 }
 
+export const ALL_PAGE_IDS: PageId[] = [
+  'home',
+  'menu',
+  'kenali',
+  'pembelajaran',
+  'tutorial',
+  'kuiz',
+  'galeri',
+  'tentang',
+];
+
+export type CloudVideoType = 'youtube' | 'gdrive' | 'direct';
+
 export interface TutorialVideo {
   id: string;
   title: string;
   description: string;
-  sourceType: 'upload' | 'url';
-  url?: string;
-  fileName?: string;
-  fileSizeMB?: string;
-  addedAt: string;
+  url: string;
+  videoType: CloudVideoType;
+  order: number;
+  ownerId: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  createdAtLabel?: string;
+}
+
+export interface PageStyle {
+  bgColor: string;
+  headingColor: string;
+  accentColor: string;
+  textColor: string;
+  textAlign: 'left' | 'center' | 'right';
+  mediaPosition: 'left' | 'right' | 'top';
+  heroLayout: 'text-left' | 'mascot-left' | 'centered';
+  mascotScale: number;
+  mascotOffsetY: number;
+  spacing: 'compact' | 'normal' | 'spacious';
+  sectionOrder: string[];
+}
+
+export interface PageHeadingMeta {
+  eyebrow: string;
+  titlePrefix: string;
+  titleHighlight: string;
+  description: string;
+}
+
+export interface MenuCardItem {
+  id: PageId;
+  num: string;
+  title: string;
+  desc: string;
+  accent: 'red' | 'navy' | 'yellow' | 'blue' | 'white' | 'deepNavy';
 }
 
 export interface AboutInfo {
@@ -193,6 +235,9 @@ export interface SiteConfig {
   colors: ThemeColors;
   images: SiteImages;
   navLabels: NavLabels;
+  pageStyles: Record<PageId, PageStyle>;
+  pageHeadings: Record<Exclude<PageId, 'home' | 'galeri'>, PageHeadingMeta>;
+  menuItems: MenuCardItem[];
   hero: HeroContent;
   curriculum: CurriculumMeta;
   kenali: {
@@ -207,15 +252,10 @@ export interface SiteConfig {
   arMarkerNote: string;
   tutorialSteps: TutorialStep[];
   tutorialVideos: TutorialVideo[];
-  activities: {
-    mcq: McqActivityItem[];
-    trueFalse: TrueFalseItem[];
-    matchPairs: MatchPair[];
-    revealCards: RevealCard[];
-    creativePrompts: CreativePrompt[];
-  };
   quizQuestions: QuizQuestion[];
   galleryTitle: string;
+  galleryDescription: string;
+  galleryEyebrow: string;
   galleryItems: GalleryItem[];
   about: AboutInfo;
 }

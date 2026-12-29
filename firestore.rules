@@ -1,0 +1,242 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny all reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidPageId(pageId) {
+      return isValidId(pageId) && pageId in [
+        'home',
+        'menu',
+        'kenali',
+        'pembelajaran',
+        'tutorial',
+        'kuiz',
+        'galeri',
+        'tentang'
+      ];
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == '2024545307@student.uitm.edu.my' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Entity Validation Blueprints (called on BOTH create & update) ---
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() > 3 && data.email.size() <= 200 &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        data.role is string && data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidSiteConfig(data) {
+      return data.keys().hasAll([
+          'brandName',
+          'subjectLine',
+          'colors',
+          'images',
+          'navLabels',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brandName',
+          'subjectLine',
+          'colors',
+          'images',
+          'navLabels',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.brandName is string && data.brandName.size() > 0 && data.brandName.size() <= 80 &&
+        data.subjectLine is string && data.subjectLine.size() <= 200 &&
+        data.colors is map && data.colors.size() <= 15 &&
+        data.images is map && data.images.size() <= 15 &&
+        data.navLabels is map && data.navLabels.size() <= 15 &&
+        data.updatedBy is string && data.updatedBy.size() > 0 && data.updatedBy.size() <= 128 &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSitePage(data, pageId) {
+      return data.keys().hasAll([
+          'pageId',
+          'pageStyle',
+          'content',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'pageId',
+          'pageStyle',
+          'content',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.pageId is string && data.pageId == pageId &&
+        data.pageStyle is map && data.pageStyle.size() <= 20 &&
+        data.content is map && data.content.size() <= 30 &&
+        data.updatedBy is string && data.updatedBy.size() > 0 && data.updatedBy.size() <= 128 &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTutorialVideo(data) {
+      return data.keys().hasAll([
+          'title',
+          'description',
+          'url',
+          'videoType',
+          'order',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'title',
+          'description',
+          'url',
+          'videoType',
+          'order',
+          'ownerId',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 160 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.url is string && data.url.size() >= 8 && data.url.size() <= 1000 &&
+        data.url.matches('^https://.+') &&
+        data.videoType is string && data.videoType in ['youtube', 'gdrive', 'direct'] &&
+        (data.order is int || data.order is float) && data.order >= 0 && data.order <= 10000 &&
+        data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128 &&
+        data.ownerId == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection: /admins/{adminUid} (PII restricted; no public reads) ---
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow create: if isSignedIn() && isVerified() && isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isVerified() && isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isVerified() && isValidId(adminUid) && isAdmin();
+    }
+
+    // --- Collection: /site_config/{configId} (Public read theme, owner-only write) ---
+    match /site_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'theme';
+      allow list: if false;
+      allow create: if isSignedIn() && isVerified() && isValidId(configId) && configId == 'theme' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isVerified() && isValidId(configId) && configId == 'theme' &&
+        isValidSiteConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brandName',
+          'subjectLine',
+          'colors',
+          'images',
+          'navLabels',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isVerified() && isValidId(configId) && isAdmin();
+    }
+
+    // --- Collection: /site_pages/{pageId} (Public read 8 pages, owner-only write) ---
+    match /site_pages/{pageId} {
+      allow get: if isValidPageId(pageId);
+      allow list: if existing().pageId in [
+        'home',
+        'menu',
+        'kenali',
+        'pembelajaran',
+        'tutorial',
+        'kuiz',
+        'galeri',
+        'tentang'
+      ];
+      allow create: if isSignedIn() && isVerified() && isValidPageId(pageId) &&
+        isValidSitePage(incoming(), pageId) &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isVerified() && isValidPageId(pageId) &&
+        isValidSitePage(incoming(), pageId) &&
+        incoming().pageId == existing().pageId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'pageStyle',
+          'content',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isVerified() && isValidPageId(pageId) && isAdmin();
+    }
+
+    // --- Collection: /tutorial_videos/{videoId} (Public read learning videos, owner-only write) ---
+    match /tutorial_videos/{videoId} {
+      allow get: if isValidId(videoId);
+      allow list: if existing().videoType in ['youtube', 'gdrive', 'direct'];
+      allow create: if isSignedIn() && isVerified() && isValidId(videoId) &&
+        isValidTutorialVideo(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isSignedIn() && isVerified() && isValidId(videoId) &&
+        isValidTutorialVideo(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title',
+          'description',
+          'url',
+          'videoType',
+          'order',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if isSignedIn() && isVerified() && isValidId(videoId) && isAdmin();
+    }
+  }
+}

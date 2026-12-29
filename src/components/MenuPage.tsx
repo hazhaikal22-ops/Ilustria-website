@@ -3,127 +3,114 @@ import {
   Palette,
   BookOpen,
   ScanLine,
-  Puzzle,
   Award,
   Image as ImageIcon,
   UserCheck,
   ArrowRight,
 } from 'lucide-react';
-import { PageId, SiteImages } from '../types';
+import { MenuCardItem, PageHeadingMeta, PageId, PageStyle, SiteImages } from '../types';
+import {
+  getAccentColor,
+  getBodyTextColor,
+  getHeadingColor,
+  getPageBgOverride,
+  getSpacingClass,
+  getTextAlignClass,
+} from '../utils/pageStyleHelpers';
 import { GeometricBg } from './GeometricBg';
 
 interface MenuPageProps {
   images: SiteImages;
+  heading: PageHeadingMeta;
+  items: MenuCardItem[];
+  pageStyle?: PageStyle;
   onNavigate: (page: PageId) => void;
 }
 
-const MENU_ITEMS: {
-  id: PageId;
-  num: string;
-  title: string;
-  desc: string;
-  bg: string;
-  text: string;
-  numColor: string;
-  clipClass: string;
-  icon: React.FC<{ className?: string }>;
-}[] = [
-  {
-    id: 'kenali',
-    num: '01',
-    title: 'Kenali Ilustrasi',
-    desc: 'Definisi, fungsi, ciri-ciri dan jenis ilustrasi melalui kad interaktif.',
-    bg: 'var(--il-red)',
-    text: 'var(--il-white)',
-    numColor: 'var(--il-yellow)',
-    clipClass: 'poly-card-a',
-    icon: Palette,
-  },
-  {
-    id: 'pembelajaran',
-    num: '02',
-    title: 'Pembelajaran',
-    desc: 'Nota visual berstruktur, konsep asas, teknik Low Poly dan teknologi AR.',
-    bg: 'var(--il-navy)',
-    text: 'var(--il-white)',
-    numColor: 'var(--il-light-blue)',
-    clipClass: 'poly-card-b',
-    icon: BookOpen,
-  },
-  {
-    id: 'tutorial',
-    num: '03',
-    title: 'Tutorial',
-    desc: 'Manual 6 langkah interaktif menggunakan Kit AR Ilustrasi bersama maskot.',
-    bg: 'var(--il-yellow)',
-    text: 'var(--il-navy)',
-    numColor: 'var(--il-red)',
-    clipClass: 'poly-card-a',
-    icon: ScanLine,
-  },
-  {
-    id: 'aktiviti',
-    num: '04',
-    title: 'Aktiviti',
-    desc: 'Pilihan berganda, betul/salah, padanan konsep, kad dedah dan cabaran lakaran.',
-    bg: 'var(--il-blue)',
-    text: 'var(--il-white)',
-    numColor: 'var(--il-yellow)',
-    clipClass: 'poly-card-b',
-    icon: Puzzle,
-  },
-  {
-    id: 'kuiz',
-    num: '05',
-    title: 'Kuiz',
-    desc: 'Uji kefahaman kamu dengan pemarkahan automatik dan maklum balas segera.',
-    bg: 'var(--il-white)',
-    text: 'var(--il-navy)',
-    numColor: 'var(--il-red)',
-    clipClass: 'poly-card-a',
-    icon: Award,
-  },
-  {
-    id: 'galeri',
-    num: '06',
-    title: 'Galeri',
-    desc: 'Koleksi karya ilustrasi berbingkai geometri dengan paparan penuh interaktif.',
-    bg: 'var(--il-deep-navy)',
-    text: 'var(--il-white)',
-    numColor: 'var(--il-yellow)',
-    clipClass: 'poly-card-b',
-    icon: ImageIcon,
-  },
-];
+const ICON_MAP: Partial<Record<PageId, React.FC<{ className?: string }>>> = {
+  kenali: Palette,
+  pembelajaran: BookOpen,
+  tutorial: ScanLine,
+  kuiz: Award,
+  galeri: ImageIcon,
+};
 
-export const MenuPage: React.FC<MenuPageProps> = ({ images, onNavigate }) => {
+const COLOR_MAP: Record<MenuCardItem['accent'], { bg: string; text: string; numColor: string; shadow: string }> = {
+  red: { bg: 'var(--il-red)', text: 'var(--il-white)', numColor: 'var(--il-yellow)', shadow: 'var(--il-navy)' },
+  navy: { bg: 'var(--il-navy)', text: 'var(--il-white)', numColor: 'var(--il-light-blue)', shadow: 'var(--il-red)' },
+  yellow: { bg: 'var(--il-yellow)', text: 'var(--il-navy)', numColor: 'var(--il-red)', shadow: 'var(--il-navy)' },
+  blue: { bg: 'var(--il-blue)', text: 'var(--il-white)', numColor: 'var(--il-yellow)', shadow: 'var(--il-navy)' },
+  white: { bg: 'var(--il-white)', text: 'var(--il-navy)', numColor: 'var(--il-red)', shadow: 'var(--il-navy)' },
+  deepNavy: { bg: 'var(--il-deep-navy)', text: 'var(--il-white)', numColor: 'var(--il-yellow)', shadow: 'var(--il-red)' },
+};
+
+export const MenuPage: React.FC<MenuPageProps> = ({
+  images,
+  heading,
+  items,
+  pageStyle,
+  onNavigate,
+}) => {
   const go = (page: PageId) => {
     onNavigate(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const mediaPos = pageStyle?.mediaPosition || 'right';
+  const alignClass = getTextAlignClass(pageStyle?.textAlign);
+
   return (
-    <GeometricBg variant="section" className="py-14 sm:py-20 px-5 sm:px-8">
+    <GeometricBg
+      variant="section"
+      bgColor={getPageBgOverride(pageStyle)}
+      className={getSpacingClass(pageStyle?.spacing)}
+    >
       <div className="max-w-[1200px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
-          <div className="lg:col-span-8 animate-slide-up">
+        <div
+          className={`mb-12 gap-8 items-center ${
+            mediaPos === 'top'
+              ? 'flex flex-col-reverse text-center'
+              : 'grid grid-cols-1 lg:grid-cols-12'
+          }`}
+        >
+          <div
+            className={`${
+              mediaPos === 'top'
+                ? 'w-full flex flex-col items-center'
+                : `lg:col-span-8 flex flex-col ${alignClass} ${mediaPos === 'left' ? 'lg:order-2' : 'lg:order-1'}`
+            } animate-slide-up`}
+          >
             <p
               className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
-              style={{ color: 'var(--il-red)' }}
+              style={{ color: getAccentColor(pageStyle, 'var(--il-red)') }}
             >
-              Peta Pembelajaran Digital · Tingkatan 4
+              {heading.eyebrow}
             </p>
             <h2
               className="mt-2 font-display text-4xl sm:text-6xl uppercase leading-none"
-              style={{ color: 'var(--il-navy)' }}
+              style={{ color: getHeadingColor(pageStyle) }}
             >
-              MENU <span style={{ color: 'var(--il-blue)' }}>ILUSTRIA</span>
+              {heading.titlePrefix}{' '}
+              <span style={{ color: pageStyle?.accentColor || 'var(--il-blue)' }}>
+                {heading.titleHighlight}
+              </span>
             </h2>
-            <p className="mt-3 text-sm sm:text-base max-w-xl" style={{ color: 'var(--il-text)' }}>
-              Pilih mana-mana panel komik geometri di bawah untuk memulakan penerokaan dunia ilustrasi dan Kit AR mengikut langkah kamu sendiri.
+            <p
+              className="mt-3 text-sm sm:text-base max-w-xl"
+              style={{ color: getBodyTextColor(pageStyle) }}
+            >
+              {heading.description}
             </p>
           </div>
-          <div className="lg:col-span-4 flex justify-center lg:justify-end">
+          <div
+            className={`${
+              mediaPos === 'top'
+                ? 'flex justify-center'
+                : `lg:col-span-4 flex justify-center ${
+                    mediaPos === 'left' ? 'lg:order-1 lg:justify-start' : 'lg:order-2 lg:justify-end'
+                  }`
+            }`}
+          >
             <div className="flex items-center gap-4">
               <img
                 src={images.mascotBust}
@@ -151,8 +138,12 @@ export const MenuPage: React.FC<MenuPageProps> = ({ images, onNavigate }) => {
 
         {/* Polygon comic-panel menu grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {MENU_ITEMS.map((item, idx) => {
-            const Icon = item.icon;
+          {items
+            .filter((item) => (item.id as string) !== 'aktiviti')
+            .map((item, idx) => {
+            const Icon = ICON_MAP[item.id] || Palette;
+            const colors = COLOR_MAP[item.accent] || COLOR_MAP.red;
+            const clipClass = idx % 2 === 0 ? 'poly-card-a' : 'poly-card-b';
             return (
               <button
                 key={item.id}
@@ -161,27 +152,25 @@ export const MenuPage: React.FC<MenuPageProps> = ({ images, onNavigate }) => {
                 className="group relative text-left transition-transform duration-200 hover:-translate-y-2 focus-visible:outline-offset-4 animate-pop-in"
                 style={{ animationDelay: `${idx * 55}ms` }}
               >
-                {/* Offset angular shadow layer */}
                 <div
                   aria-hidden="true"
-                  className={`${item.clipClass} absolute inset-0 translate-x-2 translate-y-2`}
-                  style={{ backgroundColor: item.bg === 'var(--il-navy)' || item.bg === 'var(--il-deep-navy)' ? 'var(--il-red)' : 'var(--il-navy)' }}
+                  className={`${clipClass} absolute inset-0 translate-x-2 translate-y-2`}
+                  style={{ backgroundColor: colors.shadow }}
                 />
-                {/* Main geometric panel */}
                 <div
-                  className={`${item.clipClass} relative p-7 min-h-[220px] flex flex-col justify-between border-2`}
+                  className={`${clipClass} relative p-7 min-h-[220px] flex flex-col justify-between border-2`}
                   style={{
-                    backgroundColor: item.bg,
-                    color: item.text,
+                    backgroundColor: colors.bg,
+                    color: colors.text,
                     borderColor: 'var(--il-navy)',
                   }}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <span
                       className="font-display text-5xl leading-none tabular-nums"
-                      style={{ color: item.numColor }}
+                      style={{ color: colors.numColor }}
                     >
-                      {item.num}
+                      {String(idx + 1).padStart(2, '0')}
                     </span>
                     <div
                       className="w-11 h-11 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:rotate-6 group-hover:scale-110"

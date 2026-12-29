@@ -1,10 +1,19 @@
 import React, { useState, useMemo } from 'react';
 import { X, ZoomIn, Pencil } from 'lucide-react';
 import { GalleryItem, SiteConfig } from '../types';
+import {
+  getAccentColor,
+  getBodyTextColor,
+  getHeadingColor,
+  getPageBgOverride,
+  getSpacingClass,
+  getTextAlignClass,
+} from '../utils/pageStyleHelpers';
 import { GeometricBg } from './GeometricBg';
 
 interface GaleriSectionProps {
   config: SiteConfig;
+  isAdmin: boolean;
   onOpenAdmin: () => void;
 }
 
@@ -15,9 +24,14 @@ const ACCENT_BORDER = {
   navy: 'var(--il-navy)',
 };
 
-export const GaleriSection: React.FC<GaleriSectionProps> = ({ config, onOpenAdmin }) => {
+export const GaleriSection: React.FC<GaleriSectionProps> = ({
+  config,
+  isAdmin,
+  onOpenAdmin,
+}) => {
   const [filter, setFilter] = useState('Semua');
   const [activeItem, setActiveItem] = useState<GalleryItem | null>(null);
+  const pageStyle = config.pageStyles.galeri;
 
   const categories = useMemo(() => {
     const set = new Set<string>(['Semua']);
@@ -31,36 +45,46 @@ export const GaleriSection: React.FC<GaleriSectionProps> = ({ config, onOpenAdmi
       : config.galleryItems.filter((g) => g.category === filter);
 
   return (
-    <GeometricBg variant="section" className="py-14 sm:py-20 px-5 sm:px-8">
+    <GeometricBg
+      variant="section"
+      bgColor={getPageBgOverride(pageStyle)}
+      className={getSpacingClass(pageStyle?.spacing)}
+    >
       <div className="max-w-[1240px] mx-auto space-y-10">
         {/* Header */}
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="animate-slide-up">
+          <div className={`animate-slide-up flex flex-col ${getTextAlignClass(pageStyle?.textAlign)}`}>
             <p
               className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
-              style={{ color: 'var(--il-red)' }}
+              style={{ color: getAccentColor(pageStyle, 'var(--il-red)') }}
             >
-              Bahagian 06 · Pameran Visual
+              {config.galleryEyebrow || 'Bahagian 06 · Pameran Visual'}
             </p>
             <h2
               className="mt-2 font-display text-4xl sm:text-6xl uppercase leading-none"
-              style={{ color: 'var(--il-navy)' }}
+              style={{ color: getHeadingColor(pageStyle) }}
             >
               {config.galleryTitle}
             </h2>
-            <p className="mt-2 text-sm sm:text-base max-w-2xl" style={{ color: 'var(--il-text)' }}>
-              Klik mana-mana bingkai geometri untuk membesarkan karya dan membaca keterangan ringkas.
+            <p
+              className="mt-2 text-sm sm:text-base max-w-2xl"
+              style={{ color: getBodyTextColor(pageStyle) }}
+            >
+              {config.galleryDescription ||
+                'Klik mana-mana bingkai geometri untuk membesarkan karya dan membaca keterangan ringkas.'}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={onOpenAdmin}
-            className="poly-btn px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"
-            style={{ backgroundColor: 'var(--il-navy)', color: 'var(--il-yellow)' }}
-          >
-            <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Urus Gambar Galeri</span>
-          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={onOpenAdmin}
+              className="poly-btn px-4 py-2.5 text-xs font-bold flex items-center gap-1.5"
+              style={{ backgroundColor: 'var(--il-navy)', color: 'var(--il-yellow)' }}
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Urus Gambar Galeri</span>
+            </button>
+          )}
         </div>
 
         {/* Filter bar */}

@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
 import { ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 import { PageId, SiteConfig } from '../types';
+import {
+  getAccentColor,
+  getBodyTextColor,
+  getHeadingColor,
+  getPageBgOverride,
+  getSpacingClass,
+  getTextAlignClass,
+} from '../utils/pageStyleHelpers';
 import { GeometricBg } from './GeometricBg';
 
 interface PembelajaranSectionProps {
@@ -20,27 +28,48 @@ export const PembelajaranSection: React.FC<PembelajaranSectionProps> = ({
   onNavigate,
 }) => {
   const [expandedId, setExpandedId] = useState<string>(config.learningTopics[0]?.id ?? '');
+  const pageStyle = config.pageStyles.pembelajaran;
+  const heading = config.pageHeadings.pembelajaran;
+  const mediaPos = pageStyle?.mediaPosition || 'right';
 
   return (
-    <GeometricBg variant="section" className="py-14 sm:py-20 px-5 sm:px-8">
+    <GeometricBg
+      variant="section"
+      bgColor={getPageBgOverride(pageStyle)}
+      className={getSpacingClass(pageStyle?.spacing)}
+    >
       <div className="max-w-[1200px] mx-auto space-y-12">
         {/* Header */}
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="animate-slide-up">
+        <div
+          className={`flex gap-6 ${
+            mediaPos === 'top'
+              ? 'flex-col-reverse items-center text-center'
+              : mediaPos === 'left'
+              ? 'flex-col-reverse sm:flex-row-reverse items-end justify-between'
+              : 'flex-wrap items-end justify-between'
+          }`}
+        >
+          <div className={`animate-slide-up flex flex-col ${getTextAlignClass(pageStyle?.textAlign)}`}>
             <p
               className="text-xs sm:text-sm font-bold uppercase tracking-[0.14em]"
-              style={{ color: 'var(--il-blue)' }}
+              style={{ color: getAccentColor(pageStyle, 'var(--il-blue)') }}
             >
-              Bahagian 02 · Modul Pembelajaran Visual
+              {heading.eyebrow}
             </p>
             <h2
               className="mt-2 font-display text-4xl sm:text-6xl uppercase leading-none"
-              style={{ color: 'var(--il-navy)' }}
+              style={{ color: getHeadingColor(pageStyle) }}
             >
-              PEMBELAJARAN <span style={{ color: 'var(--il-red)' }}>INTERAKTIF</span>
+              {heading.titlePrefix}{' '}
+              <span style={{ color: pageStyle?.accentColor || 'var(--il-red)' }}>
+                {heading.titleHighlight}
+              </span>
             </h2>
-            <p className="mt-2 text-sm sm:text-base max-w-2xl" style={{ color: 'var(--il-text)' }}>
-              Teroka setiap panel topik di bawah. Klik pada tajuk topik untuk membuka nota ringkas, contoh visual dan isi penting.
+            <p
+              className="mt-2 text-sm sm:text-base max-w-2xl"
+              style={{ color: getBodyTextColor(pageStyle) }}
+            >
+              {heading.description}
             </p>
           </div>
           <img
